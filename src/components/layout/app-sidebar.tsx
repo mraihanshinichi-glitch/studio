@@ -5,16 +5,13 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
   Sidebar,
-  SidebarHeader,
   SidebarContent,
   SidebarMenu,
   SidebarMenuItem,
   SidebarMenuButton,
   SidebarFooter,
 } from "@/components/ui/sidebar";
-import { Button } from "@/components/ui/button";
-import { LogoIcon } from "@/components/icons/logo-icon";
-import { ListChecks, FileText, BellRing, TimerIcon, WatchIcon, Settings, LogOut, ImageIcon } from "lucide-react";
+import { ListChecks, FileText, BellRing, TimerIcon, WatchIcon, Settings, ImageIcon } from "lucide-react";
 
 const navItems = [
   { href: "/todos", label: "To-Do Lists", icon: ListChecks },
@@ -30,12 +27,6 @@ export function AppSidebar() {
 
   return (
     <Sidebar collapsible="icon" variant="sidebar" side="left">
-      <SidebarHeader className="hidden md:flex items-center p-4 border-b border-sidebar-border">
-        <LogoIcon className="h-8 w-8 text-sidebar-primary" />
-        <h1 className="ml-2 text-lg font-semibold text-sidebar-foreground group-data-[collapsible=icon]:hidden">
-          Memory Hub
-        </h1>
-      </SidebarHeader>
       <SidebarContent className="p-2">
         <SidebarMenu>
           {navItems.map((item) => (
