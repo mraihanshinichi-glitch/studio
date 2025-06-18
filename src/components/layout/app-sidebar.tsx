@@ -14,13 +14,14 @@ import {
 } from "@/components/ui/sidebar";
 import { Button } from "@/components/ui/button";
 import { LogoIcon } from "@/components/icons/logo-icon";
-import { ListChecks, FileText, BellRing, TimerIcon, Settings, LogOut } from "lucide-react";
+import { ListChecks, FileText, BellRing, TimerIcon, WatchIcon, Settings, LogOut } from "lucide-react";
 
 const navItems = [
   { href: "/todos", label: "To-Do Lists", icon: ListChecks },
   { href: "/notes", label: "Notes", icon: FileText },
   { href: "/reminders", label: "Reminders", icon: BellRing },
-  { href: "/timer-stopwatch", label: "Timer & Stopwatch", icon: TimerIcon },
+  { href: "/timer", label: "Timer", icon: TimerIcon },
+  { href: "/stopwatch", label: "Stopwatch", icon: WatchIcon },
 ];
 
 export function AppSidebar() {
