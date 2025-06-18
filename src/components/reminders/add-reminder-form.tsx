@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useState } from "react";
@@ -19,7 +20,7 @@ interface AddReminderFormProps {
 export function AddReminderForm({ onAddReminder }: AddReminderFormProps) {
   const [title, setTitle] = useState("");
   const [description, setDescription] = useState("");
-  const [dueDate, setDueDate] due_date_state: (Date | undefined) = useState<Date | undefined>(new Date());
+  const [dueDate, setDueDate] = useState<Date | undefined>(new Date());
   const [time, setTime] = useState("09:00"); // Default time
 
   const handleSubmit = (e: React.FormEvent) => {

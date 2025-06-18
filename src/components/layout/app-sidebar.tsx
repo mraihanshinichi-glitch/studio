@@ -55,12 +55,18 @@ export function AppSidebar() {
         </SidebarMenu>
       </SidebarContent>
       <SidebarFooter className="p-2 mt-auto border-t border-sidebar-border">
-        {/* Placeholder for settings or logout */}
          <SidebarMenu>
             <SidebarMenuItem>
-                 <SidebarMenuButton tooltip={{ children: "Settings", className: "font-body" }} className="font-body">
-                    <Settings />
-                    <span>Settings</span>
+                 <SidebarMenuButton 
+                    asChild
+                    isActive={pathname === "/settings"}
+                    tooltip={{ children: "Settings", className: "font-body" }} 
+                    className="font-body"
+                  >
+                    <Link href="/settings">
+                      <Settings />
+                      <span>Settings</span>
+                    </Link>
                 </SidebarMenuButton>
             </SidebarMenuItem>
          </SidebarMenu>
