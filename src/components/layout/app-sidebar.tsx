@@ -14,7 +14,7 @@ import {
 } from "@/components/ui/sidebar";
 import { Button } from "@/components/ui/button";
 import { LogoIcon } from "@/components/icons/logo-icon";
-import { ListChecks, FileText, BellRing, TimerIcon, WatchIcon, Settings, LogOut } from "lucide-react";
+import { ListChecks, FileText, BellRing, TimerIcon, WatchIcon, Settings, LogOut, ImageIcon } from "lucide-react";
 
 const navItems = [
   { href: "/todos", label: "To-Do Lists", icon: ListChecks },
@@ -22,6 +22,7 @@ const navItems = [
   { href: "/reminders", label: "Reminders", icon: BellRing },
   { href: "/timer", label: "Timer", icon: TimerIcon },
   { href: "/stopwatch", label: "Stopwatch", icon: WatchIcon },
+  { href: "/images", label: "Images", icon: ImageIcon },
 ];
 
 export function AppSidebar() {
@@ -39,11 +40,11 @@ export function AppSidebar() {
         <SidebarMenu>
           {navItems.map((item) => (
             <SidebarMenuItem key={item.href}>
-              <SidebarMenuButton
-                asChild
+               <SidebarMenuButton
                 isActive={pathname.startsWith(item.href)}
                 tooltip={{ children: item.label, className: "font-body" }}
                 className="font-body"
+                asChild
               >
                 <Link href={item.href}>
                   <item.icon />
@@ -57,10 +58,10 @@ export function AppSidebar() {
       <SidebarFooter className="p-2 mt-auto border-t border-sidebar-border">
          <SidebarMenu>
             <SidebarMenuItem>
-                 <SidebarMenuButton 
+                 <SidebarMenuButton
                     asChild
                     isActive={pathname === "/settings"}
-                    tooltip={{ children: "Settings", className: "font-body" }} 
+                    tooltip={{ children: "Settings", className: "font-body" }}
                     className="font-body"
                   >
                     <Link href="/settings">
