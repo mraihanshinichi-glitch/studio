@@ -1,3 +1,20 @@
+
+export const defaultCategories = [
+  "Personal",
+  "Work",
+  "Shopping",
+  "Ideas",
+  "Health",
+  "Finance",
+  "Travel",
+  "Learning",
+  "Home",
+  "Urgent",
+  "Other",
+] as const;
+
+export type Category = typeof defaultCategories[number];
+
 export interface TodoItemType {
   id: string;
   text: string;
@@ -8,6 +25,7 @@ export interface TodoListType {
   id: string;
   title: string;
   items: TodoItemType[];
+  category: Category;
 }
 
 export interface NoteType {
@@ -16,6 +34,7 @@ export interface NoteType {
   content: string;
   createdAt: Date;
   updatedAt: Date;
+  category: Category;
 }
 
 export interface ReminderType {
@@ -24,6 +43,7 @@ export interface ReminderType {
   description?: string;
   dueDate: Date;
   completed: boolean;
+  category: Category;
 }
 
 export interface LapType {

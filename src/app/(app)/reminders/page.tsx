@@ -1,10 +1,12 @@
+
 "use client";
 
 import { useState, useEffect } from "react";
 import { PageWrapper } from "@/components/layout/page-wrapper";
 import { AddReminderForm } from "@/components/reminders/add-reminder-form";
 import { ReminderCard } from "@/components/reminders/reminder-card";
-import type { ReminderType } from "@/lib/types";
+import type { ReminderType, Category } from "@/lib/types";
+import { defaultCategories } from "@/lib/types";
 import { Button } from "@/components/ui/button";
 import { PlusCircle } from "lucide-react";
 
@@ -17,9 +19,11 @@ export default function RemindersPage() {
     setIsClient(true);
     const storedReminders = localStorage.getItem("reminders");
     if (storedReminders) {
-      setReminders(JSON.parse(storedReminders).map((reminder: ReminderType) => ({
+      const parsedReminders: ReminderType[] = JSON.parse(storedReminders);
+      setReminders(parsedReminders.map((reminder: ReminderType) => ({
         ...reminder,
         dueDate: new Date(reminder.dueDate),
+        category: reminder.category || defaultCategories[0], // Default if category is missing
       })));
     }
   }, []);
@@ -30,12 +34,13 @@ export default function RemindersPage() {
     }
   }, [reminders, isClient]);
 
-  const addReminder = (title: string, description: string | undefined, dueDate: Date) => {
+  const addReminder = (title: string, description: string | undefined, dueDate: Date, category: Category) => {
     const newReminder: ReminderType = {
       id: Date.now().toString(),
       title,
       description,
       dueDate,
+      category,
       completed: false,
     };
     setReminders((prevReminders) => [newReminder, ...prevReminders].sort((a, b) => new Date(a.dueDate).getTime() - new Date(b.dueDate).getTime()));

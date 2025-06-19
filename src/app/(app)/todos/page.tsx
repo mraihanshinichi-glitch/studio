@@ -1,10 +1,12 @@
+
 "use client";
 
 import { useState, useEffect } from "react";
 import { PageWrapper } from "@/components/layout/page-wrapper";
 import { AddTodoListForm } from "@/components/todos/add-todo-list-form";
 import { TodoListCard } from "@/components/todos/todo-list-card";
-import type { TodoListType, TodoItemType } from "@/lib/types";
+import type { TodoListType, TodoItemType, Category } from "@/lib/types";
+import { defaultCategories } from "@/lib/types";
 import { Button } from "@/components/ui/button";
 import { PlusCircle } from "lucide-react";
 import { DragDropContext, Droppable, Draggable, DropResult } from "@hello-pangea/dnd";
@@ -19,7 +21,11 @@ export default function TodosPage() {
     setIsClient(true);
     const storedLists = localStorage.getItem("todoLists");
     if (storedLists) {
-      setTodoLists(JSON.parse(storedLists));
+      const parsedLists: TodoListType[] = JSON.parse(storedLists);
+      setTodoLists(parsedLists.map(list => ({
+        ...list,
+        category: list.category || defaultCategories[0], // Default if category is missing
+      })));
     }
   }, []);
 
@@ -29,10 +35,11 @@ export default function TodosPage() {
     }
   }, [todoLists, isClient]);
 
-  const addTodoList = (title: string) => {
+  const addTodoList = (title: string, category: Category) => {
     const newList: TodoListType = {
       id: Date.now().toString(),
       title,
+      category,
       items: [],
     };
     setTodoLists((prevLists) => [...prevLists, newList]);
@@ -50,6 +57,9 @@ export default function TodosPage() {
       )
     );
   };
+
+  // If category editing is added to TodoListCard, a new update function for the whole list or category specifically will be needed.
+  // For now, only title can be updated directly from the card's header.
 
   const addTodoItem = (listId: string, text: string) => {
     const newItem: TodoItemType = { id: Date.now().toString(), text, completed: false };
@@ -118,15 +128,15 @@ export default function TodosPage() {
 
       const newTodoLists = [...todoLists];
       const sourceList = { ...newTodoLists[sourceListIndex] };
-      sourceList.items = [...sourceList.items]; // Ensure mutable copy
+      sourceList.items = [...sourceList.items]; 
 
-      if (source.droppableId === destination.droppableId) { // Reordering within the same list
+      if (source.droppableId === destination.droppableId) { 
         const [removed] = sourceList.items.splice(source.index, 1);
         sourceList.items.splice(destination.index, 0, removed);
         newTodoLists[sourceListIndex] = sourceList;
-      } else { // Moving item to a different list
+      } else { 
         const destList = { ...newTodoLists[destListIndex] };
-        destList.items = [...destList.items]; // Ensure mutable copy
+        destList.items = [...destList.items]; 
         const [removed] = sourceList.items.splice(source.index, 1);
         destList.items.splice(destination.index, 0, removed);
         newTodoLists[sourceListIndex] = sourceList;

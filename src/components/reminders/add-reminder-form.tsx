@@ -9,19 +9,22 @@ import { Calendar } from "@/components/ui/calendar";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { Card, CardContent, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
 import { Label } from "@/components/ui/label";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { CalendarIcon, ClockIcon } from "lucide-react";
 import { format } from "date-fns";
 import { cn } from "@/lib/utils";
+import { defaultCategories, type Category } from "@/lib/types";
 
 interface AddReminderFormProps {
-  onAddReminder: (title: string, description: string | undefined, dueDate: Date) => void;
+  onAddReminder: (title: string, description: string | undefined, dueDate: Date, category: Category) => void;
 }
 
 export function AddReminderForm({ onAddReminder }: AddReminderFormProps) {
   const [title, setTitle] = useState("");
   const [description, setDescription] = useState("");
   const [dueDate, setDueDate] = useState<Date | undefined>(new Date());
-  const [time, setTime] = useState("09:00"); // Default time
+  const [time, setTime] = useState("09:00"); 
+  const [category, setCategory] = useState<Category>(defaultCategories[0]);
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -30,11 +33,12 @@ export function AddReminderForm({ onAddReminder }: AddReminderFormProps) {
       const finalDueDate = new Date(dueDate);
       finalDueDate.setHours(hours, minutes, 0, 0);
 
-      onAddReminder(title.trim(), description.trim() || undefined, finalDueDate);
+      onAddReminder(title.trim(), description.trim() || undefined, finalDueDate, category);
       setTitle("");
       setDescription("");
       setDueDate(new Date());
       setTime("09:00");
+      setCategory(defaultCategories[0]);
     }
   };
 
@@ -91,7 +95,7 @@ export function AddReminderForm({ onAddReminder }: AddReminderFormProps) {
                     selected={dueDate}
                     onSelect={setDueDate}
                     initialFocus
-                    disabled={(date) => date < new Date(new Date().setHours(0,0,0,0))} // Disable past dates
+                    disabled={(date) => date < new Date(new Date().setHours(0,0,0,0))} 
                   />
                 </PopoverContent>
               </Popover>
@@ -111,6 +115,21 @@ export function AddReminderForm({ onAddReminder }: AddReminderFormProps) {
                 />
               </div>
             </div>
+          </div>
+          <div>
+            <Label htmlFor="reminder-category" className="mb-1 block">Category *</Label>
+            <Select value={category} onValueChange={(value) => setCategory(value as Category)} required>
+              <SelectTrigger id="reminder-category" className="w-full">
+                <SelectValue placeholder="Select a category" />
+              </SelectTrigger>
+              <SelectContent>
+                {defaultCategories.map((cat) => (
+                  <SelectItem key={cat} value={cat}>
+                    {cat}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
           </div>
         </CardContent>
         <CardFooter>

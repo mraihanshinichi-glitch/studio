@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useState } from "react";
@@ -6,21 +7,25 @@ import { Textarea } from "@/components/ui/textarea";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
 import { Label } from "@/components/ui/label";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { defaultCategories, type Category } from "@/lib/types";
 
 interface AddNoteFormProps {
-  onAddNote: (title: string, content: string) => void;
+  onAddNote: (title: string, content: string, category: Category) => void;
 }
 
 export function AddNoteForm({ onAddNote }: AddNoteFormProps) {
   const [title, setTitle] = useState("");
   const [content, setContent] = useState("");
+  const [category, setCategory] = useState<Category>(defaultCategories[0]);
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    if (title.trim() || content.trim()) { // Allow saving if either title or content exists
-      onAddNote(title.trim(), content.trim());
+    if (title.trim() || content.trim()) { 
+      onAddNote(title.trim(), content.trim(), category);
       setTitle("");
       setContent("");
+      setCategory(defaultCategories[0]);
     }
   };
 
@@ -52,6 +57,21 @@ export function AddNoteForm({ onAddNote }: AddNoteFormProps) {
               rows={5}
               aria-label="Note content"
             />
+          </div>
+          <div>
+            <Label htmlFor="note-category" className="mb-1 block">Category</Label>
+            <Select value={category} onValueChange={(value) => setCategory(value as Category)} required>
+              <SelectTrigger id="note-category" className="w-full">
+                <SelectValue placeholder="Select a category" />
+              </SelectTrigger>
+              <SelectContent>
+                {defaultCategories.map((cat) => (
+                  <SelectItem key={cat} value={cat}>
+                    {cat}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
           </div>
         </CardContent>
         <CardFooter>

@@ -1,11 +1,16 @@
+
 "use client";
 
 import { useState, useEffect, useRef } from "react";
-import type { NoteType } from "@/lib/types";
+import type { NoteType, Category } from "@/lib/types";
+import { defaultCategories } from "@/lib/types";
 import { Card, CardHeader, CardTitle, CardContent, CardFooter } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Button } from "@/components/ui/button";
+import { Badge } from "@/components/ui/badge";
+import { Label } from "@/components/ui/label";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Trash2, Edit3, Save, XCircle } from "lucide-react";
 import { formatDistanceToNow } from 'date-fns';
 
@@ -19,22 +24,28 @@ export function NoteCard({ note, onUpdateNote, onDeleteNote }: NoteCardProps) {
   const [isEditing, setIsEditing] = useState(false);
   const [editableTitle, setEditableTitle] = useState(note.title);
   const [editableContent, setEditableContent] = useState(note.content);
+  const [editableCategory, setEditableCategory] = useState<Category>(note.category || defaultCategories[0]);
 
   const titleInputRef = useRef<HTMLInputElement>(null);
-  const contentTextareaRef = useRef<HTMLTextAreaElement>(null);
 
   useEffect(() => {
     if (isEditing) {
-      // Focus the first editable field, e.g., title
       titleInputRef.current?.focus();
     }
   }, [isEditing]);
+
+  useEffect(() => { // Ensure editable fields are updated if the note prop changes externally
+    setEditableTitle(note.title);
+    setEditableContent(note.content);
+    setEditableCategory(note.category || defaultCategories[0]);
+  }, [note]);
 
   const handleSave = () => {
     onUpdateNote({
       ...note,
       title: editableTitle.trim(),
       content: editableContent.trim(),
+      category: editableCategory,
     });
     setIsEditing(false);
   };
@@ -42,6 +53,7 @@ export function NoteCard({ note, onUpdateNote, onDeleteNote }: NoteCardProps) {
   const handleCancel = () => {
     setEditableTitle(note.title);
     setEditableContent(note.content);
+    setEditableCategory(note.category || defaultCategories[0]);
     setIsEditing(false);
   };
   
@@ -65,25 +77,44 @@ export function NoteCard({ note, onUpdateNote, onDeleteNote }: NoteCardProps) {
           </CardTitle>
         )}
       </CardHeader>
-      <CardContent className="p-4 flex-grow">
+      <CardContent className="p-4 flex-grow space-y-3">
         {isEditing ? (
-          <Textarea
-            ref={contentTextareaRef}
-            value={editableContent}
-            onChange={(e) => setEditableContent(e.target.value)}
-            placeholder="Write your note here..."
-            className="h-full min-h-[150px] resize-none"
-            aria-label="Edit note content"
-          />
+          <>
+            <Textarea
+              value={editableContent}
+              onChange={(e) => setEditableContent(e.target.value)}
+              placeholder="Write your note here..."
+              className="h-full min-h-[120px] resize-none"
+              aria-label="Edit note content"
+            />
+            <div>
+              <Label htmlFor={`note-category-edit-${note.id}`} className="mb-1 block text-sm">Category</Label>
+              <Select value={editableCategory} onValueChange={(value) => setEditableCategory(value as Category)} required>
+                <SelectTrigger id={`note-category-edit-${note.id}`} className="w-full">
+                  <SelectValue placeholder="Select a category" />
+                </SelectTrigger>
+                <SelectContent>
+                  {defaultCategories.map((cat) => (
+                    <SelectItem key={cat} value={cat}>
+                      {cat}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
+          </>
         ) : (
-          <p className="text-sm whitespace-pre-wrap break-words text-muted-foreground">
-            {note.content || "Empty note."}
-          </p>
+          <>
+            <p className="text-sm whitespace-pre-wrap break-words text-muted-foreground flex-grow">
+              {note.content || "Empty note."}
+            </p>
+            <Badge variant="outline" className="text-xs">{note.category}</Badge>
+          </>
         )}
       </CardContent>
       <CardFooter className="p-4 border-t flex justify-between items-center">
         <p className="text-xs text-muted-foreground">
-          Last updated: {timeAgo}
+          Updated: {timeAgo}
         </p>
         <div className="flex gap-2">
           {isEditing ? (

@@ -1,10 +1,13 @@
+
 "use client";
 
-import { useState } from "react";
-import type { ReminderType } from "@/lib/types";
+import { useState, useEffect } from "react";
+import type { ReminderType, Category } from "@/lib/types";
+import { defaultCategories } from "@/lib/types";
 import { Card, CardHeader, CardTitle, CardDescription, CardContent, CardFooter } from "@/components/ui/card";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Button } from "@/components/ui/button";
+import { Badge } from "@/components/ui/badge";
 import { Trash2, Edit3 } from "lucide-react";
 import { format } from "date-fns";
 import { cn } from "@/lib/utils";
@@ -13,6 +16,7 @@ import { Calendar } from "@/components/ui/calendar";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { CalendarIcon, ClockIcon, Save, XCircle } from "lucide-react";
 
 
@@ -29,6 +33,16 @@ export function ReminderCard({ reminder, onToggleReminder, onDeleteReminder, onU
   const [editableDescription, setEditableDescription] = useState(reminder.description || "");
   const [editableDueDate, setEditableDueDate] = useState<Date | undefined>(new Date(reminder.dueDate));
   const [editableTime, setEditableTime] = useState(format(new Date(reminder.dueDate), "HH:mm"));
+  const [editableCategory, setEditableCategory] = useState<Category>(reminder.category || defaultCategories[0]);
+
+  useEffect(() => { // Ensure editable fields are updated if the reminder prop changes externally
+    setEditableTitle(reminder.title);
+    setEditableDescription(reminder.description || "");
+    setEditableDueDate(new Date(reminder.dueDate));
+    setEditableTime(format(new Date(reminder.dueDate), "HH:mm"));
+    setEditableCategory(reminder.category || defaultCategories[0]);
+  }, [reminder]);
+
 
   const handleSave = () => {
     if (editableTitle.trim() && editableDueDate) {
@@ -41,6 +55,7 @@ export function ReminderCard({ reminder, onToggleReminder, onDeleteReminder, onU
         title: editableTitle.trim(),
         description: editableDescription.trim() || undefined,
         dueDate: finalDueDate,
+        category: editableCategory,
       });
       setIsEditing(false);
     }
@@ -51,6 +66,7 @@ export function ReminderCard({ reminder, onToggleReminder, onDeleteReminder, onU
     setEditableDescription(reminder.description || "");
     setEditableDueDate(new Date(reminder.dueDate));
     setEditableTime(format(new Date(reminder.dueDate), "HH:mm"));
+    setEditableCategory(reminder.category || defaultCategories[0]);
     setIsEditing(false);
   };
 
@@ -59,17 +75,17 @@ export function ReminderCard({ reminder, onToggleReminder, onDeleteReminder, onU
   if (isEditing) {
     return (
       <Card className={cn(
-        "shadow-lg transition-all duration-300",
-        reminder.completed ? "bg-card/60" : "bg-card",
-        isPastDue && "border-destructive ring-2 ring-destructive/50"
+        "shadow-lg transition-all duration-300 bg-card",
+        isPastDue && !reminder.completed && "border-destructive ring-2 ring-destructive/50"
       )}>
         <CardHeader className="p-4 border-b">
-          <Label htmlFor={`edit-title-${reminder.id}`}>Title</Label>
+          <Label htmlFor={`edit-title-${reminder.id}`}>Title *</Label>
           <Input 
             id={`edit-title-${reminder.id}`}
             value={editableTitle} 
             onChange={(e) => setEditableTitle(e.target.value)}
             className="text-lg font-semibold font-headline" 
+            required
           />
         </CardHeader>
         <CardContent className="p-4 space-y-3">
@@ -83,9 +99,9 @@ export function ReminderCard({ reminder, onToggleReminder, onDeleteReminder, onU
               rows={2}
             />
           </div>
-          <div className="grid grid-cols-2 gap-2">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
-              <Label htmlFor={`edit-date-${reminder.id}`}>Due Date</Label>
+              <Label htmlFor={`edit-date-${reminder.id}`}>Due Date *</Label>
               <Popover>
                 <PopoverTrigger asChild>
                   <Button
@@ -112,7 +128,7 @@ export function ReminderCard({ reminder, onToggleReminder, onDeleteReminder, onU
               </Popover>
             </div>
             <div>
-              <Label htmlFor={`edit-time-${reminder.id}`}>Time</Label>
+              <Label htmlFor={`edit-time-${reminder.id}`}>Time *</Label>
                <div className="relative">
                  <ClockIcon className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
                 <Input
@@ -121,9 +137,25 @@ export function ReminderCard({ reminder, onToggleReminder, onDeleteReminder, onU
                   value={editableTime}
                   onChange={(e) => setEditableTime(e.target.value)}
                   className="pl-10"
+                  required
                 />
               </div>
             </div>
+          </div>
+           <div>
+            <Label htmlFor={`edit-category-${reminder.id}`} className="mb-1 block">Category *</Label>
+            <Select value={editableCategory} onValueChange={(value) => setEditableCategory(value as Category)} required>
+              <SelectTrigger id={`edit-category-${reminder.id}`} className="w-full">
+                <SelectValue placeholder="Select a category" />
+              </SelectTrigger>
+              <SelectContent>
+                {defaultCategories.map((cat) => (
+                  <SelectItem key={cat} value={cat}>
+                    {cat}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
           </div>
         </CardContent>
         <CardFooter className="p-4 border-t flex justify-end gap-2">
@@ -169,13 +201,16 @@ export function ReminderCard({ reminder, onToggleReminder, onDeleteReminder, onU
           </CardDescription>
         </div>
       </CardHeader>
-      {reminder.description && (
-        <CardContent className="p-4 flex-grow">
+      <CardContent className={cn("p-4 flex-grow", !reminder.description && "hidden")}>
+        {reminder.description && (
           <p className={cn("text-sm text-muted-foreground", reminder.completed && "line-through")}>
             {reminder.description}
           </p>
-        </CardContent>
-      )}
+        )}
+      </CardContent>
+       <div className="px-4 pb-4 pt-2"> {/* Category badge outside CardContent if no description to maintain spacing */}
+         <Badge variant="outline" className="text-xs">{reminder.category}</Badge>
+       </div>
       <CardFooter className="p-4 border-t mt-auto flex justify-end gap-2">
         {!reminder.completed && (
           <Button variant="outline" size="icon" onClick={() => setIsEditing(true)} aria-label="Edit reminder">

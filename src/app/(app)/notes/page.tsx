@@ -1,10 +1,12 @@
+
 "use client";
 
 import { useState, useEffect } from "react";
 import { PageWrapper } from "@/components/layout/page-wrapper";
 import { AddNoteForm } from "@/components/notes/add-note-form";
 import { NoteCard } from "@/components/notes/note-card";
-import type { NoteType } from "@/lib/types";
+import type { NoteType, Category } from "@/lib/types";
+import { defaultCategories } from "@/lib/types";
 import { Button } from "@/components/ui/button";
 import { PlusCircle } from "lucide-react";
 
@@ -17,10 +19,12 @@ export default function NotesPage() {
     setIsClient(true);
     const storedNotes = localStorage.getItem("notes");
     if (storedNotes) {
-      setNotes(JSON.parse(storedNotes).map((note: NoteType) => ({
+      const parsedNotes: NoteType[] = JSON.parse(storedNotes);
+      setNotes(parsedNotes.map((note: NoteType) => ({
         ...note,
         createdAt: new Date(note.createdAt),
         updatedAt: new Date(note.updatedAt),
+        category: note.category || defaultCategories[0], // Default if category is missing
       })));
     }
   }, []);
@@ -31,15 +35,16 @@ export default function NotesPage() {
     }
   }, [notes, isClient]);
 
-  const addNote = (title: string, content: string) => {
+  const addNote = (title: string, content: string, category: Category) => {
     const newNote: NoteType = {
       id: Date.now().toString(),
       title,
       content,
+      category,
       createdAt: new Date(),
       updatedAt: new Date(),
     };
-    setNotes((prevNotes) => [newNote, ...prevNotes]); // Add new notes to the top
+    setNotes((prevNotes) => [newNote, ...prevNotes]); 
     setShowAddForm(false);
   };
 
