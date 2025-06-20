@@ -1,9 +1,8 @@
 
 "use client";
 
-import { useState, useEffect, useRef } from "react";
+import React, { useState, useEffect, useRef } from "react";
 import type { NoteType, Category } from "@/lib/types";
-import { defaultCategories } from "@/lib/types";
 import { Card, CardHeader, CardTitle, CardContent, CardFooter } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
@@ -13,6 +12,7 @@ import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Trash2, Edit3, Save, XCircle } from "lucide-react";
 import { formatDistanceToNow } from 'date-fns';
+import { getAllAvailableCategories } from "@/lib/category-manager";
 
 interface NoteCardProps {
   note: NoteType;
@@ -24,9 +24,24 @@ export function NoteCard({ note, onUpdateNote, onDeleteNote }: NoteCardProps) {
   const [isEditing, setIsEditing] = useState(false);
   const [editableTitle, setEditableTitle] = useState(note.title);
   const [editableContent, setEditableContent] = useState(note.content);
-  const [editableCategory, setEditableCategory] = useState<Category>(note.category || defaultCategories[0]);
+  const [editableCategory, setEditableCategory] = useState<Category>(note.category);
+  const [availableCategories, setAvailableCategories] = useState<Category[]>([]);
 
   const titleInputRef = useRef<HTMLInputElement>(null);
+
+  useEffect(() => {
+    const allCategories = getAllAvailableCategories();
+    setAvailableCategories(allCategories);
+    // Ensure the note's current category is valid, or default if not
+    if (!allCategories.includes(note.category) && allCategories.length > 0) {
+      setEditableCategory(allCategories[0]); // Or some other default logic
+    } else if (!allCategories.includes(note.category) && allCategories.length === 0) {
+       setEditableCategory("Other"); // Fallback if no categories exist
+    } else {
+      setEditableCategory(note.category);
+    }
+  }, [note.category]);
+
 
   useEffect(() => {
     if (isEditing) {
@@ -34,13 +49,17 @@ export function NoteCard({ note, onUpdateNote, onDeleteNote }: NoteCardProps) {
     }
   }, [isEditing]);
 
-  useEffect(() => { // Ensure editable fields are updated if the note prop changes externally
+  useEffect(() => { 
     setEditableTitle(note.title);
     setEditableContent(note.content);
-    setEditableCategory(note.category || defaultCategories[0]);
+    setEditableCategory(note.category);
   }, [note]);
 
   const handleSave = () => {
+    if (!editableCategory) { // Ensure a category is selected
+      // Potentially show a toast or validation message
+      return;
+    }
     onUpdateNote({
       ...note,
       title: editableTitle.trim(),
@@ -53,7 +72,7 @@ export function NoteCard({ note, onUpdateNote, onDeleteNote }: NoteCardProps) {
   const handleCancel = () => {
     setEditableTitle(note.title);
     setEditableContent(note.content);
-    setEditableCategory(note.category || defaultCategories[0]);
+    setEditableCategory(note.category);
     setIsEditing(false);
   };
   
@@ -89,12 +108,16 @@ export function NoteCard({ note, onUpdateNote, onDeleteNote }: NoteCardProps) {
             />
             <div>
               <Label htmlFor={`note-category-edit-${note.id}`} className="mb-1 block text-sm">Category</Label>
-              <Select value={editableCategory} onValueChange={(value) => setEditableCategory(value as Category)} required>
-                <SelectTrigger id={`note-category-edit-${note.id}`} className="w-full">
+              <Select 
+                value={editableCategory} 
+                onValueChange={(value) => setEditableCategory(value as Category)} 
+                required
+              >
+                <SelectTrigger id={`note-category-edit-${note.id}`} className="w-full" disabled={availableCategories.length === 0}>
                   <SelectValue placeholder="Select a category" />
                 </SelectTrigger>
                 <SelectContent>
-                  {defaultCategories.map((cat) => (
+                  {availableCategories.map((cat) => (
                     <SelectItem key={cat} value={cat}>
                       {cat}
                     </SelectItem>
@@ -108,7 +131,7 @@ export function NoteCard({ note, onUpdateNote, onDeleteNote }: NoteCardProps) {
             <p className="text-sm whitespace-pre-wrap break-words text-muted-foreground flex-grow">
               {note.content || "Empty note."}
             </p>
-            <Badge variant="outline" className="text-xs">{note.category}</Badge>
+            <Badge variant="outline" className="text-xs">{note.category || "Uncategorized"}</Badge>
           </>
         )}
       </CardContent>
@@ -119,7 +142,7 @@ export function NoteCard({ note, onUpdateNote, onDeleteNote }: NoteCardProps) {
         <div className="flex gap-2">
           {isEditing ? (
             <>
-              <Button variant="default" size="sm" onClick={handleSave} aria-label="Save note">
+              <Button variant="default" size="sm" onClick={handleSave} aria-label="Save note" disabled={!editableCategory}>
                 <Save className="mr-2 h-4 w-4" /> Save
               </Button>
               <Button variant="ghost" size="sm" onClick={handleCancel} aria-label="Cancel editing">

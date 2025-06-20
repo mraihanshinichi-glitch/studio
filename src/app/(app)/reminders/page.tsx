@@ -1,29 +1,35 @@
 
 "use client";
 
-import { useState, useEffect } from "react";
+import React, { useState, useEffect } from "react";
 import { PageWrapper } from "@/components/layout/page-wrapper";
 import { AddReminderForm } from "@/components/reminders/add-reminder-form";
 import { ReminderCard } from "@/components/reminders/reminder-card";
 import type { ReminderType, Category } from "@/lib/types";
-import { defaultCategories } from "@/lib/types";
 import { Button } from "@/components/ui/button";
 import { PlusCircle } from "lucide-react";
+import { getAllAvailableCategories } from "@/lib/category-manager";
 
 export default function RemindersPage() {
   const [reminders, setReminders] = useState<ReminderType[]>([]);
   const [showAddForm, setShowAddForm] = useState(false);
   const [isClient, setIsClient] = useState(false);
+  const [availableCategories, setAvailableCategories] = useState<Category[]>([]);
 
   useEffect(() => {
     setIsClient(true);
+    const allCats = getAllAvailableCategories();
+    setAvailableCategories(allCats);
+
     const storedReminders = localStorage.getItem("reminders");
     if (storedReminders) {
       const parsedReminders: ReminderType[] = JSON.parse(storedReminders);
       setReminders(parsedReminders.map((reminder: ReminderType) => ({
         ...reminder,
         dueDate: new Date(reminder.dueDate),
-        category: reminder.category || defaultCategories[0], // Default if category is missing
+        category: reminder.category && allCats.includes(reminder.category) 
+                    ? reminder.category 
+                    : (allCats.find(c => c.toLowerCase() === "personal") || allCats[0] || "Other"),
       })));
     }
   }, []);

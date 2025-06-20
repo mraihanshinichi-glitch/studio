@@ -1,21 +1,24 @@
 
 "use client";
 
-import { useState, useRef, useEffect } from "react";
-import type { TodoListType, TodoItemType } from "@/lib/types";
+import React, { useState, useRef, useEffect } from "react";
+import type { TodoListType, TodoItemType, Category } from "@/lib/types";
 import { TodoItem } from "./todo-item";
 import { Card, CardHeader, CardTitle, CardContent, CardFooter } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Badge } from "@/components/ui/badge";
+import { Label } from "@/components/ui/label";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Plus, Trash2, Edit3, Check, X } from "lucide-react";
 import { Droppable, Draggable } from "@hello-pangea/dnd";
+import { getAllAvailableCategories } from "@/lib/category-manager";
 
 interface TodoListCardProps {
   list: TodoListType;
   onDeleteList: (listId: string) => void;
-  onUpdateTitle: (listId: string, newTitle: string) => void;
+  onUpdateList: (updatedList: TodoListType) => void;
   onAddItem: (listId: string, text: string) => void;
   onToggleItem: (listId: string, itemId: string) => void;
   onDeleteItem: (listId: string, itemId: string) => void;
@@ -25,7 +28,7 @@ interface TodoListCardProps {
 export function TodoListCard({
   list,
   onDeleteList,
-  onUpdateTitle,
+  onUpdateList,
   onAddItem,
   onToggleItem,
   onDeleteItem,
@@ -34,7 +37,22 @@ export function TodoListCard({
   const [newItemText, setNewItemText] = useState("");
   const [isEditingTitle, setIsEditingTitle] = useState(false);
   const [editableTitle, setEditableTitle] = useState(list.title);
+  const [editableCategory, setEditableCategory] = useState<Category>(list.category);
+  const [availableCategories, setAvailableCategories] = useState<Category[]>([]);
+  
   const titleInputRef = useRef<HTMLInputElement>(null);
+
+  useEffect(() => {
+    const allCategories = getAllAvailableCategories();
+    setAvailableCategories(allCategories);
+     if (!allCategories.includes(list.category) && allCategories.length > 0) {
+      setEditableCategory(allCategories[0]);
+    } else if (!allCategories.includes(list.category) && allCategories.length === 0) {
+      setEditableCategory("Other"); // Fallback if no categories exist
+    } else {
+      setEditableCategory(list.category);
+    }
+  }, [list.category]);
 
   useEffect(() => {
     if (isEditingTitle && titleInputRef.current) {
@@ -45,7 +63,8 @@ export function TodoListCard({
   
   useEffect(() => {
     setEditableTitle(list.title);
-  }, [list.title]);
+    setEditableCategory(list.category);
+  }, [list.title, list.category]);
 
 
   const handleAddItem = (e: React.FormEvent) => {
@@ -57,10 +76,11 @@ export function TodoListCard({
   };
 
   const handleTitleSave = () => {
-    if (editableTitle.trim()) {
-      onUpdateTitle(list.id, editableTitle.trim());
+    if (editableTitle.trim() && editableCategory) {
+      onUpdateList({ ...list, title: editableTitle.trim(), category: editableCategory });
     } else {
       setEditableTitle(list.title); 
+      setEditableCategory(list.category);
     }
     setIsEditingTitle(false);
   };
@@ -70,6 +90,7 @@ export function TodoListCard({
       handleTitleSave();
     } else if (e.key === 'Escape') {
       setEditableTitle(list.title);
+      setEditableCategory(list.category);
       setIsEditingTitle(false);
     }
   };
@@ -77,45 +98,68 @@ export function TodoListCard({
 
   return (
     <Card className="flex flex-col h-full shadow-lg hover:shadow-xl transition-shadow duration-300">
-      <CardHeader className="flex flex-row items-start justify-between p-4 border-b">
-        <div className="flex-grow">
-          {isEditingTitle ? (
-            <div className="flex items-center gap-2 w-full">
-              <Input
-                ref={titleInputRef}
-                value={editableTitle}
-                onChange={(e) => setEditableTitle(e.target.value)}
-                onKeyDown={handleTitleKeyDown}
-                onBlur={handleTitleSave}
-                className="text-lg font-semibold h-9"
-                aria-label="Edit list title"
-              />
-              <Button size="icon" variant="ghost" onClick={handleTitleSave} aria-label="Save title" className="h-7 w-7">
-                <Check className="h-4 w-4" />
-              </Button>
-              <Button size="icon" variant="ghost" onClick={() => { setEditableTitle(list.title); setIsEditingTitle(false); }} aria-label="Cancel edit title" className="h-7 w-7">
-                <X className="h-4 w-4" />
-              </Button>
+      <CardHeader className="p-4 border-b">
+        <div className="flex flex-row items-start justify-between w-full">
+            <div className="flex-grow space-y-1">
+            {isEditingTitle ? (
+                <>
+                <Input
+                    ref={titleInputRef}
+                    value={editableTitle}
+                    onChange={(e) => setEditableTitle(e.target.value)}
+                    onKeyDown={handleTitleKeyDown}
+                    onBlur={handleTitleSave} 
+                    className="text-lg font-semibold h-9"
+                    aria-label="Edit list title"
+                />
+                <Select 
+                    value={editableCategory} 
+                    onValueChange={(value) => setEditableCategory(value as Category)}
+                    required
+                >
+                    <SelectTrigger className="w-full h-8 text-xs" disabled={availableCategories.length === 0}>
+                    <SelectValue placeholder="Select category" />
+                    </SelectTrigger>
+                    <SelectContent>
+                    {availableCategories.map((cat) => (
+                        <SelectItem key={cat} value={cat} className="text-xs">
+                        {cat}
+                        </SelectItem>
+                    ))}
+                    </SelectContent>
+                </Select>
+                </>
+            ) : (
+                <>
+                <CardTitle className="text-lg font-semibold font-headline truncate cursor-pointer" onClick={() => setIsEditingTitle(true)}>
+                    {list.title}
+                </CardTitle>
+                <Badge variant="secondary" className="text-xs">{list.category || "Uncategorized"}</Badge>
+                </>
+            )}
             </div>
-          ) : (
-            <>
-              <CardTitle className="text-lg font-semibold font-headline truncate cursor-pointer" onClick={() => setIsEditingTitle(true)}>
-                {list.title}
-              </CardTitle>
-              <Badge variant="secondary" className="mt-1 text-xs">{list.category}</Badge>
-            </>
-          )}
+            <div className="flex-shrink-0 ml-2 flex items-center">
+            {isEditingTitle ? (
+                <>
+                <Button size="icon" variant="ghost" onClick={handleTitleSave} aria-label="Save title" className="h-7 w-7">
+                    <Check className="h-4 w-4" />
+                </Button>
+                <Button size="icon" variant="ghost" onClick={() => { setEditableTitle(list.title); setEditableCategory(list.category); setIsEditingTitle(false); }} aria-label="Cancel edit title" className="h-7 w-7">
+                    <X className="h-4 w-4" />
+                </Button>
+                </>
+            ) : (
+                <>
+                <Button variant="ghost" size="icon" onClick={() => setIsEditingTitle(true)} aria-label="Edit list title" className="h-7 w-7">
+                    <Edit3 className="h-4 w-4" />
+                </Button>
+                <Button variant="ghost" size="icon" onClick={() => onDeleteList(list.id)} className="text-destructive hover:text-destructive-foreground hover:bg-destructive h-7 w-7" aria-label="Delete list">
+                    <Trash2 className="h-4 w-4" />
+                </Button>
+                </>
+            )}
+            </div>
         </div>
-        {!isEditingTitle && (
-          <div className="flex items-center flex-shrink-0 ml-2">
-            <Button variant="ghost" size="icon" onClick={() => setIsEditingTitle(true)} aria-label="Edit list title" className="h-7 w-7">
-              <Edit3 className="h-4 w-4" />
-            </Button>
-            <Button variant="ghost" size="icon" onClick={() => onDeleteList(list.id)} className="text-destructive hover:text-destructive-foreground hover:bg-destructive h-7 w-7" aria-label="Delete list">
-              <Trash2 className="h-4 w-4" />
-            </Button>
-          </div>
-        )}
       </CardHeader>
       <CardContent className="p-4 flex-grow overflow-hidden">
         <ScrollArea className="h-[200px] pr-3"> 

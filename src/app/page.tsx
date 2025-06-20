@@ -186,7 +186,7 @@ export default function HomePage() {
               data-ai-hint="abstract creative"
             />
             <CardDescription className="mb-4">
-              Upload your photos or create simple drawings. Keep your visual memories organized.
+              Upload your photos to this app. Keep your visual memories organized.
             </CardDescription>
             <Button asChild className="w-full sm:w-auto">
               <Link href="/images">Go to Images <ExternalLink className="ml-2 h-4 w-4" /></Link>

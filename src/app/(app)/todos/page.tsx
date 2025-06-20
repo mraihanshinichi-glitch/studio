@@ -1,30 +1,36 @@
 
 "use client";
 
-import { useState, useEffect } from "react";
+import React, { useState, useEffect } from "react";
 import { PageWrapper } from "@/components/layout/page-wrapper";
 import { AddTodoListForm } from "@/components/todos/add-todo-list-form";
 import { TodoListCard } from "@/components/todos/todo-list-card";
 import type { TodoListType, TodoItemType, Category } from "@/lib/types";
-import { defaultCategories } from "@/lib/types";
 import { Button } from "@/components/ui/button";
 import { PlusCircle } from "lucide-react";
 import { DragDropContext, Droppable, Draggable, DropResult } from "@hello-pangea/dnd";
+import { getAllAvailableCategories } from "@/lib/category-manager";
 
 
 export default function TodosPage() {
   const [todoLists, setTodoLists] = useState<TodoListType[]>([]);
   const [showAddForm, setShowAddForm] = useState(false);
   const [isClient, setIsClient] = useState(false);
+  const [availableCategories, setAvailableCategories] = useState<Category[]>([]);
 
   useEffect(() => {
     setIsClient(true);
+    const allCats = getAllAvailableCategories();
+    setAvailableCategories(allCats);
+
     const storedLists = localStorage.getItem("todoLists");
     if (storedLists) {
       const parsedLists: TodoListType[] = JSON.parse(storedLists);
       setTodoLists(parsedLists.map(list => ({
         ...list,
-        category: list.category || defaultCategories[0], // Default if category is missing
+        category: list.category && allCats.includes(list.category) 
+                    ? list.category 
+                    : (allCats.find(c => c.toLowerCase() === "personal") || allCats[0] || "Other"),
       })));
     }
   }, []);
@@ -50,16 +56,14 @@ export default function TodosPage() {
     setTodoLists((prevLists) => prevLists.filter((list) => list.id !== listId));
   };
 
-  const updateTodoListTitle = (listId: string, newTitle: string) => {
+  const updateTodoList = (updatedList: TodoListType) => {
     setTodoLists((prevLists) =>
       prevLists.map((list) =>
-        list.id === listId ? { ...list, title: newTitle } : list
+        list.id === updatedList.id ? updatedList : list
       )
     );
   };
 
-  // If category editing is added to TodoListCard, a new update function for the whole list or category specifically will be needed.
-  // For now, only title can be updated directly from the card's header.
 
   const addTodoItem = (listId: string, text: string) => {
     const newItem: TodoItemType = { id: Date.now().toString(), text, completed: false };
@@ -191,7 +195,7 @@ export default function TodosPage() {
                       <TodoListCard
                         list={list}
                         onDeleteList={deleteTodoList}
-                        onUpdateTitle={updateTodoListTitle}
+                        onUpdateList={updateTodoList}
                         onAddItem={addTodoItem}
                         onToggleItem={toggleTodoItem}
                         onDeleteItem={deleteTodoItem}

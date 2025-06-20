@@ -1,14 +1,15 @@
 
 "use client";
 
-import { useState } from "react";
+import React, { useState, useEffect } from "react";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { defaultCategories, type Category } from "@/lib/types";
+import type { Category } from "@/lib/types";
+import { getAllAvailableCategories } from "@/lib/category-manager";
 
 interface AddNoteFormProps {
   onAddNote: (title: string, content: string, category: Category) => void;
@@ -17,15 +18,28 @@ interface AddNoteFormProps {
 export function AddNoteForm({ onAddNote }: AddNoteFormProps) {
   const [title, setTitle] = useState("");
   const [content, setContent] = useState("");
-  const [category, setCategory] = useState<Category>(defaultCategories[0]);
+  const [availableCategories, setAvailableCategories] = useState<Category[]>([]);
+  const [selectedCategory, setSelectedCategory] = useState<Category>("");
+
+  useEffect(() => {
+    const allCategories = getAllAvailableCategories();
+    setAvailableCategories(allCategories);
+    if (allCategories.length > 0) {
+      const personalCat = allCategories.find(cat => cat.toLowerCase() === "personal");
+      setSelectedCategory(personalCat || allCategories[0]);
+    }
+  }, []);
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    if (title.trim() || content.trim()) { 
-      onAddNote(title.trim(), content.trim(), category);
+    if ((title.trim() || content.trim()) && selectedCategory) { 
+      onAddNote(title.trim(), content.trim(), selectedCategory);
       setTitle("");
       setContent("");
-      setCategory(defaultCategories[0]);
+      if (availableCategories.length > 0) {
+        const personalCat = availableCategories.find(cat => cat.toLowerCase() === "personal");
+        setSelectedCategory(personalCat || availableCategories[0]);
+      }
     }
   };
 
@@ -60,12 +74,16 @@ export function AddNoteForm({ onAddNote }: AddNoteFormProps) {
           </div>
           <div>
             <Label htmlFor="note-category" className="mb-1 block">Category</Label>
-            <Select value={category} onValueChange={(value) => setCategory(value as Category)} required>
-              <SelectTrigger id="note-category" className="w-full">
+            <Select 
+              value={selectedCategory} 
+              onValueChange={(value) => setSelectedCategory(value as Category)} 
+              required
+            >
+              <SelectTrigger id="note-category" className="w-full" disabled={availableCategories.length === 0}>
                 <SelectValue placeholder="Select a category" />
               </SelectTrigger>
               <SelectContent>
-                {defaultCategories.map((cat) => (
+                {availableCategories.map((cat) => (
                   <SelectItem key={cat} value={cat}>
                     {cat}
                   </SelectItem>
@@ -75,7 +93,7 @@ export function AddNoteForm({ onAddNote }: AddNoteFormProps) {
           </div>
         </CardContent>
         <CardFooter>
-          <Button type="submit" className="w-full" variant="default">
+          <Button type="submit" className="w-full" variant="default" disabled={!selectedCategory}>
             Add Note
           </Button>
         </CardFooter>

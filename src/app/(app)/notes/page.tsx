@@ -1,22 +1,26 @@
 
 "use client";
 
-import { useState, useEffect } from "react";
+import React, { useState, useEffect } from "react";
 import { PageWrapper } from "@/components/layout/page-wrapper";
 import { AddNoteForm } from "@/components/notes/add-note-form";
 import { NoteCard } from "@/components/notes/note-card";
 import type { NoteType, Category } from "@/lib/types";
-import { defaultCategories } from "@/lib/types";
 import { Button } from "@/components/ui/button";
 import { PlusCircle } from "lucide-react";
+import { getAllAvailableCategories } from "@/lib/category-manager";
 
 export default function NotesPage() {
   const [notes, setNotes] = useState<NoteType[]>([]);
   const [showAddForm, setShowAddForm] = useState(false);
   const [isClient, setIsClient] = useState(false);
+  const [availableCategories, setAvailableCategories] = useState<Category[]>([]);
 
   useEffect(() => {
     setIsClient(true);
+    const allCats = getAllAvailableCategories();
+    setAvailableCategories(allCats);
+
     const storedNotes = localStorage.getItem("notes");
     if (storedNotes) {
       const parsedNotes: NoteType[] = JSON.parse(storedNotes);
@@ -24,7 +28,9 @@ export default function NotesPage() {
         ...note,
         createdAt: new Date(note.createdAt),
         updatedAt: new Date(note.updatedAt),
-        category: note.category || defaultCategories[0], // Default if category is missing
+        category: note.category && allCats.includes(note.category) 
+                    ? note.category 
+                    : (allCats.find(c => c.toLowerCase() === "personal") || allCats[0] || "Other"),
       })));
     }
   }, []);

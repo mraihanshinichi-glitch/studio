@@ -1,9 +1,8 @@
 
 "use client";
 
-import { useState, useEffect } from "react";
+import React, { useState, useEffect } from "react";
 import type { ReminderType, Category } from "@/lib/types";
-import { defaultCategories } from "@/lib/types";
 import { Card, CardHeader, CardTitle, CardDescription, CardContent, CardFooter } from "@/components/ui/card";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Button } from "@/components/ui/button";
@@ -18,6 +17,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { CalendarIcon, ClockIcon, Save, XCircle } from "lucide-react";
+import { getAllAvailableCategories } from "@/lib/category-manager";
 
 
 interface ReminderCardProps {
@@ -33,19 +33,32 @@ export function ReminderCard({ reminder, onToggleReminder, onDeleteReminder, onU
   const [editableDescription, setEditableDescription] = useState(reminder.description || "");
   const [editableDueDate, setEditableDueDate] = useState<Date | undefined>(new Date(reminder.dueDate));
   const [editableTime, setEditableTime] = useState(format(new Date(reminder.dueDate), "HH:mm"));
-  const [editableCategory, setEditableCategory] = useState<Category>(reminder.category || defaultCategories[0]);
+  const [editableCategory, setEditableCategory] = useState<Category>(reminder.category);
+  const [availableCategories, setAvailableCategories] = useState<Category[]>([]);
 
-  useEffect(() => { // Ensure editable fields are updated if the reminder prop changes externally
+  useEffect(() => {
+    const allCategories = getAllAvailableCategories();
+    setAvailableCategories(allCategories);
+     if (!allCategories.includes(reminder.category) && allCategories.length > 0) {
+      setEditableCategory(allCategories[0]);
+    } else if (!allCategories.includes(reminder.category) && allCategories.length === 0) {
+      setEditableCategory("Other");
+    } else {
+      setEditableCategory(reminder.category);
+    }
+  }, [reminder.category]);
+
+  useEffect(() => { 
     setEditableTitle(reminder.title);
     setEditableDescription(reminder.description || "");
     setEditableDueDate(new Date(reminder.dueDate));
     setEditableTime(format(new Date(reminder.dueDate), "HH:mm"));
-    setEditableCategory(reminder.category || defaultCategories[0]);
+    setEditableCategory(reminder.category);
   }, [reminder]);
 
 
   const handleSave = () => {
-    if (editableTitle.trim() && editableDueDate) {
+    if (editableTitle.trim() && editableDueDate && editableCategory) {
       const [hours, minutes] = editableTime.split(':').map(Number);
       const finalDueDate = new Date(editableDueDate);
       finalDueDate.setHours(hours, minutes, 0, 0);
@@ -66,7 +79,7 @@ export function ReminderCard({ reminder, onToggleReminder, onDeleteReminder, onU
     setEditableDescription(reminder.description || "");
     setEditableDueDate(new Date(reminder.dueDate));
     setEditableTime(format(new Date(reminder.dueDate), "HH:mm"));
-    setEditableCategory(reminder.category || defaultCategories[0]);
+    setEditableCategory(reminder.category);
     setIsEditing(false);
   };
 
@@ -144,12 +157,16 @@ export function ReminderCard({ reminder, onToggleReminder, onDeleteReminder, onU
           </div>
            <div>
             <Label htmlFor={`edit-category-${reminder.id}`} className="mb-1 block">Category *</Label>
-            <Select value={editableCategory} onValueChange={(value) => setEditableCategory(value as Category)} required>
-              <SelectTrigger id={`edit-category-${reminder.id}`} className="w-full">
+            <Select 
+              value={editableCategory} 
+              onValueChange={(value) => setEditableCategory(value as Category)} 
+              required
+            >
+              <SelectTrigger id={`edit-category-${reminder.id}`} className="w-full" disabled={availableCategories.length === 0}>
                 <SelectValue placeholder="Select a category" />
               </SelectTrigger>
               <SelectContent>
-                {defaultCategories.map((cat) => (
+                {availableCategories.map((cat) => (
                   <SelectItem key={cat} value={cat}>
                     {cat}
                   </SelectItem>
@@ -162,7 +179,7 @@ export function ReminderCard({ reminder, onToggleReminder, onDeleteReminder, onU
           <Button variant="ghost" size="sm" onClick={handleCancel}>
             <XCircle className="mr-2 h-4 w-4" /> Cancel
           </Button>
-          <Button variant="default" size="sm" onClick={handleSave}>
+          <Button variant="default" size="sm" onClick={handleSave} disabled={!editableCategory}>
              <Save className="mr-2 h-4 w-4" /> Save
           </Button>
         </CardFooter>
@@ -208,8 +225,8 @@ export function ReminderCard({ reminder, onToggleReminder, onDeleteReminder, onU
           </p>
         )}
       </CardContent>
-       <div className="px-4 pb-4 pt-2"> {/* Category badge outside CardContent if no description to maintain spacing */}
-         <Badge variant="outline" className="text-xs">{reminder.category}</Badge>
+       <div className="px-4 pb-4 pt-2"> 
+         <Badge variant="outline" className="text-xs">{reminder.category || "Uncategorized"}</Badge>
        </div>
       <CardFooter className="p-4 border-t mt-auto flex justify-end gap-2">
         {!reminder.completed && (

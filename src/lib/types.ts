@@ -1,5 +1,5 @@
 
-export const defaultCategories = [
+export const INITIAL_DEFAULT_CATEGORIES = [
   "Personal",
   "Work",
   "Shopping",
@@ -13,7 +13,9 @@ export const defaultCategories = [
   "Other",
 ] as const;
 
-export type Category = typeof defaultCategories[number];
+export const PROTECTED_CATEGORIES = ["Personal", "Work", "Shopping", "Urgent"];
+
+export type Category = string; // Changed from typeof defaultCategories[number]
 
 export interface TodoItemType {
   id: string;

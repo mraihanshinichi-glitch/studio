@@ -4,7 +4,7 @@ import { Toaster } from "@/components/ui/toaster";
 
 export const metadata: Metadata = {
   title: 'Memory Hub',
-  description: 'Your personal space for to-dos, notes, and reminders.',
+  description: 'Your personal space for to-dos, notes, reminders, and more.',
 };
 
 export default function RootLayout({
