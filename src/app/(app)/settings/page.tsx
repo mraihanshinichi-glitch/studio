@@ -9,8 +9,8 @@ import { Switch } from "@/components/ui/switch";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { useToast } from "@/hooks/use-toast";
-import { getAllAvailableCategories, addCustomCategory, deleteCustomCategory, PROTECTED_CATEGORIES } from "@/lib/category-manager";
-import type { Category } from "@/lib/types";
+import { getAllAvailableCategories, addCustomCategory, deleteCustomCategory } from "@/lib/category-manager";
+import { type Category, PROTECTED_CATEGORIES, INITIAL_DEFAULT_CATEGORIES } from "@/lib/types";
 import { Trash2, PlusCircle } from "lucide-react";
 
 export default function SettingsPage() {
@@ -111,7 +111,7 @@ export default function SettingsPage() {
                     variant="ghost"
                     size="icon"
                     onClick={() => handleDeleteCategory(category)}
-                    disabled={PROTECTED_CATEGORIES.map(c=>c.toLowerCase()).includes(category.toLowerCase()) || INITIAL_DEFAULT_CATEGORIES.map(c=>c.toLowerCase()).includes(category.toLowerCase()) && !getCustomCategories().map(c=>c.toLowerCase()).includes(category.toLowerCase())}
+                    disabled={PROTECTED_CATEGORIES.map(c=>c.toLowerCase()).includes(category.toLowerCase()) || (INITIAL_DEFAULT_CATEGORIES.map(c=>c.toLowerCase()).includes(category.toLowerCase()) && !getCustomCategories().map(c=>c.toLowerCase()).includes(category.toLowerCase()))}
                     aria-label={`Delete category ${category}`}
                     className="text-destructive hover:text-destructive-foreground hover:bg-destructive/90 disabled:text-muted-foreground/50 disabled:hover:bg-transparent"
                   >
@@ -123,7 +123,7 @@ export default function SettingsPage() {
           </CardContent>
            <CardFooter>
              <p className="text-xs text-muted-foreground">
-                Protected categories (e.g., Personal, Work) cannot be deleted.
+                Protected and default categories cannot be deleted unless they are also custom.
              </p>
            </CardFooter>
         </Card>
