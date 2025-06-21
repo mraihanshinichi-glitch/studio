@@ -9,26 +9,34 @@ import { Switch } from "@/components/ui/switch";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { useToast } from "@/hooks/use-toast";
-import { getAllAvailableCategories, addCustomCategory, deleteCustomCategory } from "@/lib/category-manager";
-import { type Category, PROTECTED_CATEGORIES, INITIAL_DEFAULT_CATEGORIES } from "@/lib/types";
+import { getAllAvailableCategories, addCustomCategory, deleteCustomCategory, getCustomCategories } from "@/lib/category-manager";
+import { type Category, PROTECTED_CATEGORIES } from "@/lib/types";
 import { Trash2, PlusCircle } from "lucide-react";
 
 export default function SettingsPage() {
   const [notificationsEnabled, setNotificationsEnabled] = React.useState(true);
-  const [darkMode, setDarkMode] = React.useState(false); // In a real app, this would sync with theme
+  const [darkMode, setDarkMode] = React.useState(false);
   
   const [categories, setCategories] = React.useState<Category[]>([]);
+  const [customCategories, setCustomCategories] = React.useState<Category[]>([]);
   const [newCategoryName, setNewCategoryName] = React.useState("");
   const { toast } = useToast();
 
   React.useEffect(() => {
-    setCategories(getAllAvailableCategories());
+    // Set dark mode based on initial class on html element
+    setDarkMode(document.documentElement.classList.contains('dark'));
+    refreshCategories();
   }, []);
+
+  const refreshCategories = () => {
+    setCategories(getAllAvailableCategories());
+    setCustomCategories(getCustomCategories());
+  }
 
   const handleAddCategory = () => {
     const result = addCustomCategory(newCategoryName);
     if (result.success) {
-      setCategories(getAllAvailableCategories());
+      refreshCategories();
       setNewCategoryName("");
       toast({ title: "Success", description: result.message });
     } else {
@@ -39,7 +47,7 @@ export default function SettingsPage() {
   const handleDeleteCategory = (category: Category) => {
     const result = deleteCustomCategory(category);
     if (result.success) {
-      setCategories(getAllAvailableCategories());
+      refreshCategories();
       toast({ title: "Success", description: result.message });
     } else {
       toast({ variant: "destructive", title: "Error", description: result.message });
@@ -104,40 +112,36 @@ export default function SettingsPage() {
               </Button>
             </div>
             <div className="space-y-2 max-h-60 overflow-y-auto pr-2">
-              {categories.length > 0 ? categories.map((category) => (
-                <div key={category} className="flex items-center justify-between p-3 border rounded-md bg-muted/30">
-                  <span>{category}</span>
-                  <Button
-                    variant="ghost"
-                    size="icon"
-                    onClick={() => handleDeleteCategory(category)}
-                    disabled={PROTECTED_CATEGORIES.map(c=>c.toLowerCase()).includes(category.toLowerCase()) || (INITIAL_DEFAULT_CATEGORIES.map(c=>c.toLowerCase()).includes(category.toLowerCase()) && !getCustomCategories().map(c=>c.toLowerCase()).includes(category.toLowerCase()))}
-                    aria-label={`Delete category ${category}`}
-                    className="text-destructive hover:text-destructive-foreground hover:bg-destructive/90 disabled:text-muted-foreground/50 disabled:hover:bg-transparent"
-                  >
-                    <Trash2 className="h-4 w-4" />
-                  </Button>
-                </div>
-              )) : <p className="text-muted-foreground text-sm text-center">No categories defined yet.</p>}
+              {categories.length > 0 ? categories.map((category) => {
+                const isProtected = PROTECTED_CATEGORIES.map(c => c.toLowerCase()).includes(category.toLowerCase());
+                const isCustom = customCategories.map(c => c.toLowerCase()).includes(category.toLowerCase());
+                const isDeletable = isCustom && !isProtected;
+                
+                return (
+                  <div key={category} className="flex items-center justify-between p-3 border rounded-md bg-muted/30">
+                    <span>{category}</span>
+                    <Button
+                      variant="ghost"
+                      size="icon"
+                      onClick={() => handleDeleteCategory(category)}
+                      disabled={!isDeletable}
+                      aria-label={`Delete category ${category}`}
+                      className="text-destructive hover:text-destructive-foreground hover:bg-destructive/90 disabled:text-muted-foreground/50 disabled:hover:bg-transparent"
+                    >
+                      <Trash2 className="h-4 w-4" />
+                    </Button>
+                  </div>
+                )
+              }) : <p className="text-muted-foreground text-sm text-center">No categories defined yet.</p>}
             </div>
           </CardContent>
            <CardFooter>
              <p className="text-xs text-muted-foreground">
-                Protected and default categories cannot be deleted unless they are also custom.
+                Only custom, non-protected categories can be deleted.
              </p>
            </CardFooter>
         </Card>
       </div>
     </PageWrapper>
   );
-}
-
-// Helper function to get custom categories (already defined in category-manager but useful here for the disabled logic)
-// This specific helper is for enabling/disabling delete button correctly.
-function getCustomCategories(): string[] {
-  if (typeof window === 'undefined') {
-    return [];
-  }
-  const stored = localStorage.getItem('customCategories');
-  return stored ? JSON.parse(stored) : [];
 }
