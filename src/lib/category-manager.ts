@@ -44,11 +44,6 @@ export function deleteCustomCategory(categoryToDelete: Category): { success: boo
   if (PROTECTED_CATEGORIES.map(c => c.toLowerCase()).includes(categoryToDelete.toLowerCase())) {
     return { success: false, message: `Category "${categoryToDelete}" is protected and cannot be deleted.` };
   }
-  
-  const initialDefaultCategoriesLower = INITIAL_DEFAULT_CATEGORIES.map(c => c.toLowerCase());
-  if (initialDefaultCategoriesLower.includes(categoryToDelete.toLowerCase())) {
-     return { success: false, message: `Default category "${categoryToDelete}" cannot be deleted.` };
-  }
 
   let customCategories = getCustomCategories();
   const initialLength = customCategories.length;
