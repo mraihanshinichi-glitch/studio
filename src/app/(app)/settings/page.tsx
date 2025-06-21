@@ -44,10 +44,12 @@ export default function SettingsPage() {
     }
   };
 
-  const handleDeleteCategory = (category: Category) => {
-    const result = deleteCustomCategory(category);
+  const handleDeleteCategory = (categoryToDelete: Category) => {
+    const result = deleteCustomCategory(categoryToDelete);
     if (result.success) {
-      refreshCategories();
+      // Update state directly for a reliable re-render
+      setCategories(prev => prev.filter(c => c.toLowerCase() !== categoryToDelete.toLowerCase()));
+      setCustomCategories(prev => prev.filter(c => c.toLowerCase() !== categoryToDelete.toLowerCase()));
       toast({ title: "Success", description: result.message });
     } else {
       toast({ variant: "destructive", title: "Error", description: result.message });
