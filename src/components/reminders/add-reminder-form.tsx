@@ -14,7 +14,7 @@ import { CalendarIcon, ClockIcon } from "lucide-react";
 import { format } from "date-fns";
 import { cn } from "@/lib/utils";
 import type { Category } from "@/lib/types";
-import { getAllAvailableCategories } from "@/lib/category-manager";
+import { getCategories } from "@/lib/category-manager";
 
 interface AddReminderFormProps {
   onAddReminder: (title: string, description: string | undefined, dueDate: Date, category: Category) => void;
@@ -29,7 +29,7 @@ export function AddReminderForm({ onAddReminder }: AddReminderFormProps) {
   const [selectedCategory, setSelectedCategory] = useState<Category>("");
 
   useEffect(() => {
-    const allCategories = getAllAvailableCategories();
+    const allCategories = getCategories();
     setAvailableCategories(allCategories);
     if (allCategories.length > 0) {
       const personalCat = allCategories.find(cat => cat.toLowerCase() === "personal");

@@ -8,7 +8,7 @@ import { ReminderCard } from "@/components/reminders/reminder-card";
 import type { ReminderType, Category } from "@/lib/types";
 import { Button } from "@/components/ui/button";
 import { PlusCircle } from "lucide-react";
-import { getAllAvailableCategories } from "@/lib/category-manager";
+import { getCategories } from "@/lib/category-manager";
 
 export default function RemindersPage() {
   const [reminders, setReminders] = useState<ReminderType[]>([]);
@@ -18,7 +18,7 @@ export default function RemindersPage() {
 
   useEffect(() => {
     setIsClient(true);
-    const allCats = getAllAvailableCategories();
+    const allCats = getCategories();
     setAvailableCategories(allCats);
 
     const storedReminders = localStorage.getItem("reminders");

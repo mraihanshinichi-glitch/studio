@@ -8,7 +8,7 @@ import { NoteCard } from "@/components/notes/note-card";
 import type { NoteType, Category } from "@/lib/types";
 import { Button } from "@/components/ui/button";
 import { PlusCircle } from "lucide-react";
-import { getAllAvailableCategories } from "@/lib/category-manager";
+import { getCategories } from "@/lib/category-manager";
 
 export default function NotesPage() {
   const [notes, setNotes] = useState<NoteType[]>([]);
@@ -18,7 +18,7 @@ export default function NotesPage() {
 
   useEffect(() => {
     setIsClient(true);
-    const allCats = getAllAvailableCategories();
+    const allCats = getCategories();
     setAvailableCategories(allCats);
 
     const storedNotes = localStorage.getItem("notes");

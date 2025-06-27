@@ -9,7 +9,7 @@ import { Card, CardContent, CardFooter, CardHeader, CardTitle } from "@/componen
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import type { Category } from "@/lib/types";
-import { getAllAvailableCategories } from "@/lib/category-manager";
+import { getCategories } from "@/lib/category-manager";
 
 interface AddNoteFormProps {
   onAddNote: (title: string, content: string, category: Category) => void;
@@ -22,7 +22,7 @@ export function AddNoteForm({ onAddNote }: AddNoteFormProps) {
   const [selectedCategory, setSelectedCategory] = useState<Category>("");
 
   useEffect(() => {
-    const allCategories = getAllAvailableCategories();
+    const allCategories = getCategories();
     setAvailableCategories(allCategories);
     if (allCategories.length > 0) {
       const personalCat = allCategories.find(cat => cat.toLowerCase() === "personal");

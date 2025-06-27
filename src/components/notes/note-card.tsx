@@ -12,7 +12,7 @@ import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Trash2, Edit3, Save, XCircle } from "lucide-react";
 import { formatDistanceToNow } from 'date-fns';
-import { getAllAvailableCategories } from "@/lib/category-manager";
+import { getCategories } from "@/lib/category-manager";
 
 interface NoteCardProps {
   note: NoteType;
@@ -30,7 +30,7 @@ export function NoteCard({ note, onUpdateNote, onDeleteNote }: NoteCardProps) {
   const titleInputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
-    const allCategories = getAllAvailableCategories();
+    const allCategories = getCategories();
     setAvailableCategories(allCategories);
     // Ensure the note's current category is valid, or default if not
     if (!allCategories.includes(note.category) && allCategories.length > 0) {

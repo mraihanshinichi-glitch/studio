@@ -9,7 +9,7 @@ import { Switch } from "@/components/ui/switch";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { useToast } from "@/hooks/use-toast";
-import { getAllAvailableCategories, addCustomCategory, deleteCustomCategory, getCustomCategories } from "@/lib/category-manager";
+import { getCategories, addCategory, deleteCategory } from "@/lib/category-manager";
 import { type Category, PROTECTED_CATEGORIES } from "@/lib/types";
 import { Trash2, PlusCircle } from "lucide-react";
 
@@ -18,23 +18,20 @@ export default function SettingsPage() {
   const [darkMode, setDarkMode] = React.useState(false);
   
   const [categories, setCategories] = React.useState<Category[]>([]);
-  const [customCategories, setCustomCategories] = React.useState<Category[]>([]);
   const [newCategoryName, setNewCategoryName] = React.useState("");
   const { toast } = useToast();
 
   React.useEffect(() => {
-    // Set dark mode based on initial class on html element
     setDarkMode(document.documentElement.classList.contains('dark'));
     refreshCategories();
   }, []);
 
   const refreshCategories = () => {
-    setCategories(getAllAvailableCategories());
-    setCustomCategories(getCustomCategories());
+    setCategories(getCategories().sort((a, b) => a.toLowerCase().localeCompare(b.toLowerCase())));
   }
 
   const handleAddCategory = () => {
-    const result = addCustomCategory(newCategoryName);
+    const result = addCategory(newCategoryName);
     if (result.success) {
       refreshCategories();
       setNewCategoryName("");
@@ -45,11 +42,9 @@ export default function SettingsPage() {
   };
 
   const handleDeleteCategory = (categoryToDelete: Category) => {
-    const result = deleteCustomCategory(categoryToDelete);
+    const result = deleteCategory(categoryToDelete);
     if (result.success) {
-      // Update state directly for a reliable re-render
-      setCategories(prev => prev.filter(c => c.toLowerCase() !== categoryToDelete.toLowerCase()));
-      setCustomCategories(prev => prev.filter(c => c.toLowerCase() !== categoryToDelete.toLowerCase()));
+      refreshCategories();
       toast({ title: "Success", description: result.message });
     } else {
       toast({ variant: "destructive", title: "Error", description: result.message });
@@ -116,8 +111,6 @@ export default function SettingsPage() {
             <div className="space-y-2 max-h-60 overflow-y-auto pr-2">
               {categories.length > 0 ? categories.map((category) => {
                 const isProtected = PROTECTED_CATEGORIES.map(c => c.toLowerCase()).includes(category.toLowerCase());
-                const isCustom = customCategories.map(c => c.toLowerCase()).includes(category.toLowerCase());
-                const isDeletable = isCustom && !isProtected;
                 
                 return (
                   <div key={category} className="flex items-center justify-between p-3 border rounded-md bg-muted/30">
@@ -126,7 +119,7 @@ export default function SettingsPage() {
                       variant="ghost"
                       size="icon"
                       onClick={() => handleDeleteCategory(category)}
-                      disabled={!isDeletable}
+                      disabled={isProtected}
                       aria-label={`Delete category ${category}`}
                       className="text-destructive hover:text-destructive-foreground hover:bg-destructive/90 disabled:text-muted-foreground/50 disabled:hover:bg-transparent"
                     >
@@ -139,7 +132,7 @@ export default function SettingsPage() {
           </CardContent>
            <CardFooter>
              <p className="text-xs text-muted-foreground">
-                Only custom, non-protected categories can be deleted.
+                Protected categories cannot be deleted.
              </p>
            </CardFooter>
         </Card>

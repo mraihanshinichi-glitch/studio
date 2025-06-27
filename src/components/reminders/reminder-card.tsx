@@ -17,7 +17,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { CalendarIcon, ClockIcon, Save, XCircle } from "lucide-react";
-import { getAllAvailableCategories } from "@/lib/category-manager";
+import { getCategories } from "@/lib/category-manager";
 
 
 interface ReminderCardProps {
@@ -37,7 +37,7 @@ export function ReminderCard({ reminder, onToggleReminder, onDeleteReminder, onU
   const [availableCategories, setAvailableCategories] = useState<Category[]>([]);
 
   useEffect(() => {
-    const allCategories = getAllAvailableCategories();
+    const allCategories = getCategories();
     setAvailableCategories(allCategories);
      if (!allCategories.includes(reminder.category) && allCategories.length > 0) {
       setEditableCategory(allCategories[0]);

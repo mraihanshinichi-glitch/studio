@@ -13,7 +13,7 @@ import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Plus, Trash2, Edit3, Check, X } from "lucide-react";
 import { Droppable, Draggable } from "@hello-pangea/dnd";
-import { getAllAvailableCategories } from "@/lib/category-manager";
+import { getCategories } from "@/lib/category-manager";
 
 interface TodoListCardProps {
   list: TodoListType;
@@ -43,7 +43,7 @@ export function TodoListCard({
   const titleInputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
-    const allCategories = getAllAvailableCategories();
+    const allCategories = getCategories();
     setAvailableCategories(allCategories);
      if (!allCategories.includes(list.category) && allCategories.length > 0) {
       setEditableCategory(allCategories[0]);

@@ -9,7 +9,7 @@ import type { TodoListType, TodoItemType, Category } from "@/lib/types";
 import { Button } from "@/components/ui/button";
 import { PlusCircle } from "lucide-react";
 import { DragDropContext, Droppable, Draggable, DropResult } from "@hello-pangea/dnd";
-import { getAllAvailableCategories } from "@/lib/category-manager";
+import { getCategories } from "@/lib/category-manager";
 
 
 export default function TodosPage() {
@@ -20,7 +20,7 @@ export default function TodosPage() {
 
   useEffect(() => {
     setIsClient(true);
-    const allCats = getAllAvailableCategories();
+    const allCats = getCategories();
     setAvailableCategories(allCats);
 
     const storedLists = localStorage.getItem("todoLists");
